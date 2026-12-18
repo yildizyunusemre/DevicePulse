@@ -1,0 +1,151 @@
+{
+  "entities": {
+    "SleepSession": {
+      "title": "SleepSession",
+      "description": "A recorded night of sleep with duration, quality rating, mood, and notes.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID."
+        },
+        "durationMinutes": {
+          "type": "integer",
+          "description": "Total sleep duration in minutes (1 to 1440)."
+        },
+        "qualityRating": {
+          "type": "integer",
+          "description": "Subjective sleep quality rating from 1 to 5."
+        },
+        "mood": {
+          "type": "string",
+          "enum": ["Rested", "Calm", "Okay", "Groggy", "Tired"],
+          "description": "Morning wake-up mood."
+        },
+        "bedtimeLabel": {
+          "type": "string",
+          "description": "Formatted bedtime label such as 22:45."
+        },
+        "wakeTimeLabel": {
+          "type": "string",
+          "description": "Formatted wake-up label such as 06:30."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional sleep journal or dream notes (0 to 500 chars)."
+        },
+        "soundscapeUsed": {
+          "type": "string",
+          "description": "Ambient soundscape used during wind-down."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp populated via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp populated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "durationMinutes",
+        "qualityRating",
+        "mood",
+        "bedtimeLabel",
+        "wakeTimeLabel",
+        "notes",
+        "soundscapeUsed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SleepConfig": {
+      "title": "SleepConfig",
+      "description": "User sleep schedule goals, active sleep timer state, and wind-down checklist.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID."
+        },
+        "targetHoursTenths": {
+          "type": "integer",
+          "description": "Target sleep hours in tenths (40 to 120, e.g. 80 = 8.0h)."
+        },
+        "bedtimeHour": {
+          "type": "integer",
+          "description": "Target bedtime hour (0 to 23)."
+        },
+        "bedtimeMinute": {
+          "type": "integer",
+          "description": "Target bedtime minute (0 to 59)."
+        },
+        "wakeHour": {
+          "type": "integer",
+          "description": "Target wake hour (0 to 23)."
+        },
+        "wakeMinute": {
+          "type": "integer",
+          "description": "Target wake minute (0 to 59)."
+        },
+        "activeSleepStartEpochMs": {
+          "type": "integer",
+          "description": "Epoch millis when an active sleep session started, or 0 when idle."
+        },
+        "dimLightsDone": {
+          "type": "boolean",
+          "description": "Evening checklist flag for dimming room lights."
+        },
+        "noScreensDone": {
+          "type": "boolean",
+          "description": "Evening checklist flag for putting screens away."
+        },
+        "calmBreathingDone": {
+          "type": "boolean",
+          "description": "Evening checklist flag for completing calm breathing."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp populated via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp populated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "targetHoursTenths",
+        "bedtimeHour",
+        "bedtimeMinute",
+        "wakeHour",
+        "wakeMinute",
+        "activeSleepStartEpochMs",
+        "dimLightsDone",
+        "noScreensDone",
+        "calmBreathingDone",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/sleepSessions/{sessionId}": {
+      "schema": {
+        "$ref": "#/entities/SleepSession"
+      },
+      "description": "Per-user sleep tracking logs and morning journal entries."
+    },
+    "/users/{userId}/sleepConfig/{configId}": {
+      "schema": {
+        "$ref": "#/entities/SleepConfig"
+      },
+      "description": "Per-user sleep schedule goals, active sleep timer, and wind-down checklist."
+    }
+  }
+}

@@ -1,0 +1,159 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidSleepSession(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.durationMinutes is int &&
+             data.durationMinutes >= 1 &&
+             data.durationMinutes <= 1440 &&
+             data.qualityRating is int &&
+             data.qualityRating >= 1 &&
+             data.qualityRating <= 5 &&
+             data.mood in ['Rested', 'Calm', 'Okay', 'Groggy', 'Tired'] &&
+             data.bedtimeLabel is string &&
+             data.bedtimeLabel.size() >= 1 &&
+             data.bedtimeLabel.size() <= 20 &&
+             data.wakeTimeLabel is string &&
+             data.wakeTimeLabel.size() >= 1 &&
+             data.wakeTimeLabel.size() <= 20 &&
+             data.notes is string &&
+             data.notes.size() <= 500 &&
+             data.soundscapeUsed is string &&
+             data.soundscapeUsed.size() <= 40;
+    }
+
+    function isValidSleepConfig(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.targetHoursTenths is int &&
+             data.targetHoursTenths >= 40 &&
+             data.targetHoursTenths <= 120 &&
+             data.bedtimeHour is int &&
+             data.bedtimeHour >= 0 &&
+             data.bedtimeHour <= 23 &&
+             data.bedtimeMinute is int &&
+             data.bedtimeMinute >= 0 &&
+             data.bedtimeMinute <= 59 &&
+             data.wakeHour is int &&
+             data.wakeHour >= 0 &&
+             data.wakeHour <= 23 &&
+             data.wakeMinute is int &&
+             data.wakeMinute >= 0 &&
+             data.wakeMinute <= 59 &&
+             data.activeSleepStartEpochMs is int &&
+             data.activeSleepStartEpochMs >= 0 &&
+             data.dimLightsDone is bool &&
+             data.noScreensDone is bool &&
+             data.calmBreathingDone is bool;
+    }
+
+    match /users/{userId}/sleepSessions/{sessionId} {
+      allow get: if isOwner(userId) && isValidId(sessionId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(sessionId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'durationMinutes', 'qualityRating', 'mood',
+                         'bedtimeLabel', 'wakeTimeLabel', 'notes', 'soundscapeUsed',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'durationMinutes', 'qualityRating', 'mood',
+                         'bedtimeLabel', 'wakeTimeLabel', 'notes', 'soundscapeUsed',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidSleepSession(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(sessionId) &&
+                       isValidSleepSession(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'durationMinutes', 'qualityRating', 'mood',
+                         'bedtimeLabel', 'wakeTimeLabel', 'notes',
+                         'soundscapeUsed', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(sessionId);
+    }
+
+    match /users/{userId}/sleepConfig/{configId} {
+      allow get: if isOwner(userId) && isValidId(configId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(configId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'targetHoursTenths', 'bedtimeHour', 'bedtimeMinute',
+                         'wakeHour', 'wakeMinute', 'activeSleepStartEpochMs',
+                         'dimLightsDone', 'noScreensDone', 'calmBreathingDone',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'targetHoursTenths', 'bedtimeHour', 'bedtimeMinute',
+                         'wakeHour', 'wakeMinute', 'activeSleepStartEpochMs',
+                         'dimLightsDone', 'noScreensDone', 'calmBreathingDone',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidSleepConfig(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(configId) &&
+                       isValidSleepConfig(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'targetHoursTenths', 'bedtimeHour', 'bedtimeMinute',
+                         'wakeHour', 'wakeMinute', 'activeSleepStartEpochMs',
+                         'dimLightsDone', 'noScreensDone', 'calmBreathingDone',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(configId);
+    }
+  }
+}

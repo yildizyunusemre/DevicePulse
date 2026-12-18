@@ -1,0 +1,6 @@
+{
+  "name": "DevicePulse",
+  "description": "Android 4.1+ device diagnostics, live hardware benchmarks, full system features inspector, and smartphone release, price, and sales catalog.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

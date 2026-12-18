@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">DevicePulse</string>
+    <string name="nav_my_phone">Telefonum</string>
+    <string name="nav_specs">Özellikler</string>
+    <string name="nav_tests">Testler</string>
+    <string name="nav_market">Piyasa</string>
+    <string name="nav_world">Dünya</string>
+    <string name="action_toggle_theme">Temayı Değiştir</string>
+    <string name="action_toggle_language">Dili Değiştir</string>
+</resources>
